@@ -223,8 +223,9 @@ local_settings.py
 .Python
 /bin
 /lib
-/src
 /include
+.ruff_cache/
+rust/target/
 .coverage
 node_modules/
 

@@ -1,0 +1,14 @@
+[package]
+name = "pause-effect-rs"
+version = "2.0.0"
+edition = "2021"
+license = "MIT"
+description = "Zero-dependency Rust C-ABI & CLI prosodic pause-boundary scanner for pause-effect"
+
+[lib]
+name = "pause_effect_rs"
+crate-type = ["cdylib", "rlib"]
+
+[[bin]]
+name = "pause-effect-rs"
+path = "src/main.rs"
