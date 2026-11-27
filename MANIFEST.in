@@ -1,0 +1,9 @@
+include LICENSE
+include README.md
+include CHANGELOG.md
+include SKILL.md
+recursive-include docs *.md *.png
+recursive-include skills *.md
+recursive-include examples *.py
+recursive-include rust Cargo.toml src/*.rs
+recursive-include src/pause_effect py.typed
