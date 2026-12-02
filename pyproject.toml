@@ -5,12 +5,13 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "pause-effect"
 version = "2.0.0"
-description = "Prosodic & Orthographic Pause-Boundary Sparse Topic Extractor, Zero-GPU Context Skeletonizer, and Cadence Profiler (Python + Rust)"
+description = "Prosodic & Orthographic Pause-Boundary Sparse Topic Extractor, Zero-GPU Context Skeletonizer, and Cadence Profiler (Python + Pure-Safe-Rust)"
 readme = "README.md"
 authors = [
   { name = "Serhii Kupriienko", email = "61395455+skupriienko@users.noreply.github.com" }
 ]
-license = "MIT"
+license = "Apache-2.0"
+license-files = ["LICENSE", "NOTICE"]
 requires-python = ">=3.10"
 keywords = [
   "ai-agents",
@@ -55,20 +56,45 @@ pause-effect = "pause_effect.cli:main"
 
 [project.urls]
 Homepage = "https://github.com/skupriienko/pause-effect"
-Repository = "https://github.com/skupriienko/pause-effect.git"
+Repository = "https://github.com/skupriienko/pause-effect"
 Issues = "https://github.com/skupriienko/pause-effect/issues"
 
 [tool.setuptools.packages.find]
 where = ["src"]
 
 [tool.setuptools.package-data]
-pause_effect = ["py.typed"]
+pause_effect = ["py.typed", "rust_core/py.typed"]
 
 [tool.pytest.ini_options]
 minversion = "8.0"
 pythonpath = ["src"]
-addopts = "-ra -q --strict-markers"
+addopts = "-W error"
 testpaths = ["tests"]
+markers = ["fuzz_long: long-running atheris fuzzing"]
+
+[tool.mutmut]
+paths_to_mutate = [
+  "src/pause_effect/rust_core/fallback.py",
+  "src/pause_effect/stopwords.py",
+]
+tests_dir = ["tests/"]
+also_copy = [
+  "pyproject.toml",
+  "README.md",
+  "LICENSE",
+  "NOTICE",
+  "examples/",
+  "src/pause_effect/__init__.py",
+  "src/pause_effect/accel.py",
+  "src/pause_effect/cli.py",
+  "src/pause_effect/engine.py",
+  "src/pause_effect/mcp_server.py",
+  "src/pause_effect/models.py",
+  "src/pause_effect/rust_core/__init__.py",
+  "src/pause_effect/rust_core/worker.py",
+]
+pytest_add_cli_args = ["-p", "no:randomly", "-p", "no:cacheprovider"]
+pytest_add_cli_args_test_selection = ["-m", "not fuzz_long", "tests/unit", "tests/mutation"]
 
 [tool.ruff]
 line-length = 120

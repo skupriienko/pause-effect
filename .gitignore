@@ -238,3 +238,8 @@ temp/
 tmp/
 
 flaskos/
+
+# Verification & Build Artifacts
+mutants/
+.mutmut-cache
+*.db

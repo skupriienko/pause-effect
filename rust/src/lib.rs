@@ -1,8 +1,8 @@
-//! Zero-dependency Rust prosodic & orthographic pause-boundary scanner with C-ABI exports.
+#![forbid(unsafe_code)]
+
+//! Zero-dependency pure-safe-Rust prosodic & orthographic pause-boundary scanner.
 
 use std::collections::HashSet;
-use std::ffi::{CStr, CString};
-use std::os::raw::c_char;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum PauseKind {
@@ -450,41 +450,6 @@ pub fn scan_result_to_json(res: &ScanResult) -> String {
     }
     out.push_str("]}");
     out
-}
-
-/// C-ABI entrypoint: returns a heap-allocated UTF-8 JSON string freed via `pause_effect_free_string`.
-#[no_mangle]
-pub unsafe extern "C" fn pause_effect_scan_json(
-    text_ptr: *const c_char,
-    lang_ptr: *const c_char,
-    max_phrase_words: usize,
-) -> *mut c_char {
-    if text_ptr.is_null() {
-        return std::ptr::null_mut();
-    }
-    let text = match unsafe { CStr::from_ptr(text_ptr) }.to_str() {
-        Ok(s) => s,
-        Err(_) => return std::ptr::null_mut(),
-    };
-    let lang = if lang_ptr.is_null() {
-        "auto"
-    } else {
-        unsafe { CStr::from_ptr(lang_ptr) }.to_str().unwrap_or("auto")
-    };
-    let res = scan_pauses(text, lang, max_phrase_words.max(1));
-    let json = scan_result_to_json(&res);
-    match CString::new(json) {
-        Ok(cstr) => cstr.into_raw(),
-        Err(_) => std::ptr::null_mut(),
-    }
-}
-
-/// Frees strings allocated by `pause_effect_scan_json`.
-#[no_mangle]
-pub unsafe extern "C" fn pause_effect_free_string(ptr: *mut c_char) {
-    if !ptr.is_null() {
-        drop(unsafe { CString::from_raw(ptr) });
-    }
 }
 
 #[cfg(test)]

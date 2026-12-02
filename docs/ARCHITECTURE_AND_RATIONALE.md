@@ -8,13 +8,13 @@ Human discourse and Transformer attention heads concentrate summary representati
 - **Path Traversal (`CWE-22`) & Context Bloat (`DOU-62577`):** Unchecked `--file` CLI arguments allow arbitrary filesystem reads, while uncompressed payloads exceed 8,000-character agent hook limits.
 
 ## 3. Engineering Trade-off & Design Choice
-- **Zero-Dependency Python + Optional In-Process Rust `cdylib` (`ctypes`):** Rejected heavy `nltk`/`spacy`/`torch`/`pyo3` dependencies so `pause-effect` installs in `<1s` with `dependencies = []`, while `accel.py` loads `libpause_effect_rs.so` via `ctypes.CDLL` for native UTF-8 speed without subprocess spawn overhead or PyO3 ABI coupling.
+- **Zero-Dependency Python + Optional Pure-Safe-Rust Worker (`pause-effect-rs --worker`):** Rejected heavy `nltk`/`spacy`/`torch`/`pyo3` dependencies so `pause-effect` installs in `<1s` with `dependencies = []`, while `rust_core/worker.py` communicates with `pause-effect-rs --worker` over binary-framed `stdio` for native UTF-8 speed without unsafe FFI pointers or PyO3 ABI coupling.
 - **Exact Rust/Python Fingerprint Parity:** Native Rust performs the $O(N)$ character scan and returns anchors JSON; Python performs $O(K)$ aggregation and SHA-256 fingerprinting so both backends produce bit-identical `concepts` and `fingerprint_sha256`.
 - **SemVer Contract (`2.0.0`):** Breaking upgrade from the 2020 single-script prototype (`pause_effect.py`) to an importable `src/pause_effect/` library, `pause-effect` CLI, and `pause-effect-mcp` server.
 
 ## 4. Language Runtime & Stdlib Implementation
-- **Python 3.10+ (`src/pause_effect/`):** Uses `enum.StrEnum` (`PauseKind`), `@dataclass(frozen=True, slots=True)` models, `ctypes.CDLL` with explicit `argtypes`/`restype` and `finally: lib.pause_effect_free_string(ptr)` memory safety, `hashlib.sha256` + 64-bit FNV-1a, and `Path.is_relative_to()` for `CWE-22` containment.
-- **Rust 2021 (`rust/src/lib.rs`):** Zero external crates (`std::ffi::{CStr, CString}`), safe UTF-8 `char_indices()` iteration, `#[no_mangle] pub unsafe extern "C"` FFI exports.
+- **Python 3.10+ (`src/pause_effect/`):** Uses `enum.StrEnum` (`PauseKind`), `@dataclass(frozen=True, slots=True)` models, persistent `subprocess.Popen` binary-framed IPC guarded by `threading.Lock` + `atexit`, `hashlib.sha256` + 64-bit FNV-1a, and `Path.is_relative_to()` for `CWE-22` containment.
+- **Rust 2021 (`rust/src/lib.rs`, `rust/src/main.rs`):** `#![forbid(unsafe_code)]`, zero external crates (`std`-only), safe UTF-8 `char_indices()` iteration, and binary-framed `stdio` worker loop.
 
 ## 5. SDK / Package Use Cases & Edge Cases
 - **Use Cases:** AI context compression (`compress_context` under `max_chars=8000`), RAG pre-filtering (`compare_documents`), prosodic cadence/burstiness profiling (`profile_cadence`), and Stdio MCP tool serving (`pause-effect mcp`).
