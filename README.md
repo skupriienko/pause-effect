@@ -111,3 +111,11 @@ pause-effect mcp   # Stdio JSON-RPC 2.0 MCP server
   5. Semantic negation/sarcasm detection or exact mid-clause rare-word recall (pair with FTS5/BM25).
 
 See [docs/SPECIFICATION_AND_LIMITATIONS.md](docs/SPECIFICATION_AND_LIMITATIONS.md) and [docs/ARCHITECTURE_AND_RATIONALE.md](docs/ARCHITECTURE_AND_RATIONALE.md) for full formal details.
+
+## When NOT to Use
+
+Do **not** apply prosodic compression or cadence profiling to machine-wire formats (JSON-RPC, Protobuf, SQL DDL, binary frames, or cryptographic hashes).
+
+## License
+
+Distributed under the [Apache-2.0 License](LICENSE). See [NOTICE](NOTICE).
