@@ -2,13 +2,18 @@
 name = "pause-effect-rs"
 version = "2.0.0"
 edition = "2021"
-license = "MIT"
-description = "Zero-dependency Rust C-ABI & CLI prosodic pause-boundary scanner for pause-effect"
+license = "Apache-2.0"
+description = "Zero-dependency pure-safe-Rust prosodic pause-boundary scanner for pause-effect"
 
 [lib]
 name = "pause_effect_rs"
-crate-type = ["cdylib", "rlib"]
+crate-type = ["rlib"]
 
 [[bin]]
 name = "pause-effect-rs"
 path = "src/main.rs"
+
+[profile.release]
+opt-level = 3
+lto = true
+codegen-units = 1

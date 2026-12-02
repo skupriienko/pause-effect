@@ -1,6 +1,6 @@
 ---
 name: pause-effect
-description: Extract sparse prosodic pause-boundary topics (1/15..1/50 tokens), compress long LLM context under 8k char hook limits, profile cadence burstiness, and compare documents in O(k) via Python + Rust C-ABI or MCP.
+description: Extract sparse prosodic pause-boundary topics (1/15..1/50 tokens), compress long LLM context under 8k char hook limits, profile cadence burstiness, and compare documents in O(k) via Python + Pure-Safe-Rust or MCP.
 license: MIT
 ---
 

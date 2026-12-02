@@ -1,4 +1,4 @@
-"""Throughput benchmark comparing Python vs Rust C-ABI backends for pause-effect."""
+"""Throughput benchmark comparing Python vs Pure-Safe-Rust backends for pause-effect."""
 
 from __future__ import annotations
 

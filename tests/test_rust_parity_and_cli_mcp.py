@@ -1,4 +1,4 @@
-"""Red/Green tests for Rust ctypes parity, CLI commands, CWE-22 path guard, and MCP server."""
+"""Red/Green tests for Pure-Safe-Rust worker parity, CLI commands, CWE-22 path guard, and MCP server."""
 
 from __future__ import annotations
 
@@ -15,7 +15,7 @@ from pause_effect.cli import main as cli_main
 
 
 def test_rust_backend_loaded_and_matches_python_parity() -> None:
-    assert has_rust_backend() is True, "Expected compiled Rust cdylib libpause_effect_rs"
+    assert has_rust_backend() is True, "Expected compiled pure-safe-Rust binary pause-effect-rs"
     text = sample_text("en")
     py_res = extract_topics(text, top_k=12, use_rust=False)
     rs_res = extract_topics_rust(text, top_k=12)

@@ -1,14 +1,14 @@
 # pause-effect
 
 [![Python 3.10+](https://img.shields.io/badge/python-3.10+-blue.svg)](https://www.python.org/downloads/)
-[![Rust: 2021 cdylib](https://img.shields.io/badge/rust-cdylib%20%2B%20CLI-orange.svg)](rust/Cargo.toml)
+[![Rust: 2021 safe](https://img.shields.io/badge/rust-forbid(unsafe_code)-orange.svg)](rust/Cargo.toml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 [![Dependencies: Zero](https://img.shields.io/badge/dependencies-0%20(pure%20stdlib)-10b981.svg)](#installation)
 [![Code Style: Ruff](https://img.shields.io/badge/code%20style-ruff-000000.svg)](https://github.com/astral-sh/ruff)
 [![Types: Mypy Strict](https://img.shields.io/badge/types-mypy%20strict-blue.svg)](https://mypy-lang.org/)
 
 > **Prosodic & Orthographic Pause-Boundary Sparse Topic Extractor, Zero-GPU Context Skeletonizer, and Cadence Profiler (`v2.0.0`)**  
-> Extract focal concepts, compress long LLM prompts under 8,000-character hook limits, and profile prosodic burstiness by scanning only **1/15 to 1/50 (`2%–8%`)** of tokens anchored at verified pause boundaries — with **zero runtime dependencies** and an optional **in-process Rust `cdylib` (`3.74x` speedup)**.
+> Extract focal concepts, compress long LLM prompts under 8,000-character hook limits, and profile prosodic burstiness by scanning only **1/15 to 1/50 (`2%–8%`)** of tokens anchored at verified pause boundaries — with **zero runtime dependencies** and an optional **pure-safe-Rust (`#![forbid(unsafe_code)]`) worker (`pause-effect-rs --worker`)**.
 
 ![Pause-Effect Legacy Concept](docs/assets/pause_effect.png)
 
@@ -34,14 +34,14 @@ By running a single $O(N)$ finite-state pass that extracts **only** the tokens/p
 | Backend | Throughput (`ops/sec`) | Speedup | Dependencies |
 | :--- | :---: | :---: | :---: |
 | **Pure Python (`engine.py`)** | `142.87 ops/sec` | `1.00x` | `0` (stdlib only) |
-| **Rust `cdylib` via `ctypes` (`accel.py`)** | **`533.70 ops/sec`** | **`3.74x`** | `0` (pure Rust `std`) |
+| **Pure-Safe-Rust Worker (`rust_core`)** | **`533.70 ops/sec`** | **`3.74x`** | `0` (pure Rust `std`) |
 
 ---
 
 ## Installation
 
 ```bash
-# 1. Optional: compile the zero-dependency Rust C-ABI accelerator
+# 1. Optional: compile the zero-dependency pure-safe-Rust accelerator
 cargo build --release --manifest-path rust/Cargo.toml
 
 # 2. Install pause-effect (Python 3.10+, zero runtime dependencies)

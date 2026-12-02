@@ -301,7 +301,7 @@ def extract_topics(
     max_phrase_words: int = 3,
     use_rust: bool = True,
 ) -> PauseExtractionResult:
-    """Extract sparse prosodic pause topics using Rust C-ABI accelerator when available."""
+    """Extract sparse prosodic pause topics using the pure-safe-Rust accelerator when available."""
     if use_rust:
         from .accel import extract_topics_rust, has_rust_backend
 
