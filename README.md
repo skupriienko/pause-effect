@@ -1,5 +1,6 @@
 # pause-effect
 
+[![Version: 2.0.2](https://img.shields.io/badge/version-2.0.2-blue.svg)](CHANGELOG.md)
 [![Python 3.10+](https://img.shields.io/badge/python-3.10+-blue.svg)](https://www.python.org/downloads/)
 [![Rust: 2021 safe](https://img.shields.io/badge/rust-forbid(unsafe_code)-orange.svg)](rust/Cargo.toml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
@@ -7,7 +8,7 @@
 [![Code Style: Ruff](https://img.shields.io/badge/code%20style-ruff-000000.svg)](https://github.com/astral-sh/ruff)
 [![Types: Mypy Strict](https://img.shields.io/badge/types-mypy%20strict-blue.svg)](https://mypy-lang.org/)
 
-> **Prosodic & Orthographic Pause-Boundary Sparse Topic Extractor, Zero-GPU Context Skeletonizer, and Cadence Profiler (`v2.0.0`)**  
+> **Prosodic & Orthographic Pause-Boundary Sparse Topic Extractor, Zero-GPU Context Skeletonizer, and Cadence Profiler (`v2.0.2`)**  
 > Extract focal concepts, compress long LLM prompts under 8,000-character hook limits, and profile prosodic burstiness by scanning only **1/15 to 1/50 (`2%–8%`)** of tokens anchored at verified pause boundaries — with **zero runtime dependencies** and an optional **pure-safe-Rust (`#![forbid(unsafe_code)]`) worker (`pause-effect-rs --worker`)**.
 
 ![Pause-Effect Legacy Concept](docs/assets/pause_effect.png)
@@ -100,7 +101,9 @@ pause-effect mcp   # Stdio JSON-RPC 2.0 MCP server
 
 ---
 
-## Scope of Application & Fundamental Limitations
+## Technical Architecture & Specialist Reference
+
+See [docs/spec.md](docs/spec.md), [docs/SPECIFICATION_AND_LIMITATIONS.md](docs/SPECIFICATION_AND_LIMITATIONS.md), and [docs/ARCHITECTURE_AND_RATIONALE.md](docs/ARCHITECTURE_AND_RATIONALE.md) for full formal details.
 
 - **Best Fit:** Technical documentation, markdown specs, long agent logs/tool outputs (`<= 8,000` chars), RAG chunk pre-filtering/deduplication, and prosodic stylometry across `en`, `uk`, `de`, `fr`, `es`.
 - **Limitations (Do NOT use alone on):**
@@ -110,11 +113,13 @@ pause-effect mcp   # Stdio JSON-RPC 2.0 MCP server
   4. Adversarial punctuation stuffing without upstream taint filtering.
   5. Semantic negation/sarcasm detection or exact mid-clause rare-word recall (pair with FTS5/BM25).
 
-See [docs/SPECIFICATION_AND_LIMITATIONS.md](docs/SPECIFICATION_AND_LIMITATIONS.md) and [docs/ARCHITECTURE_AND_RATIONALE.md](docs/ARCHITECTURE_AND_RATIONALE.md) for full formal details.
-
 ## When NOT to Use
 
 Do **not** apply prosodic compression or cadence profiling to machine-wire formats (JSON-RPC, Protobuf, SQL DDL, binary frames, or cryptographic hashes).
+
+## Maintainer
+
+Serhii Kupriienko (@skupriienko) — https://github.com/skupriienko · https://skupriienko.github.io/
 
 ## License
 

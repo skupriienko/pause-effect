@@ -4,8 +4,8 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "pause-effect"
-version = "2.0.0"
-description = "Prosodic & Orthographic Pause-Boundary Sparse Topic Extractor, Zero-GPU Context Skeletonizer, and Cadence Profiler (Python + Pure-Safe-Rust)"
+version = "2.0.2"
+description = "Extract focal topics and compress long LLM prompts under 8,000-character hook limits without GPUs or model weights by scanning 2%–8% of tokens at verified prosodic pause boundaries."
 readme = "README.md"
 authors = [
   { name = "Serhii Kupriienko", email = "61395455+skupriienko@users.noreply.github.com" }
