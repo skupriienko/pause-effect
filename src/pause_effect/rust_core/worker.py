@@ -2,13 +2,14 @@
 
 from __future__ import annotations
 
-import atexit
+import contextlib
 import json
 import shutil
 import struct
 import subprocess  # noqa: S404  # nosec B404
 import sys
 import threading
+import weakref
 from pathlib import Path
 from typing import IO, Any
 
@@ -52,12 +53,50 @@ def _read_exact(stream: IO[bytes], n: int) -> bytes:
     return bytes(buf)
 
 
+def _terminate_proc_safely(proc: subprocess.Popen[bytes] | None, *, force_kill: bool = False) -> None:
+    """Close pipes, terminate/kill live worker, and wait to prevent FD or zombie leaks."""
+    if proc is None:
+        return
+    for stream in (proc.stdin, proc.stdout):
+        if stream is not None:
+            with contextlib.suppress(BrokenPipeError, OSError):
+                stream.close()
+    if proc.poll() is None:
+        try:
+            if force_kill:
+                proc.kill()
+            else:
+                proc.terminate()
+            proc.wait(timeout=2.0)
+        except (OSError, subprocess.SubprocessError):
+            with contextlib.suppress(OSError, subprocess.SubprocessError):
+                proc.kill()
+                proc.wait(timeout=1.0)
+    else:
+        with contextlib.suppress(OSError, subprocess.SubprocessError):
+            proc.wait(timeout=2.0)
+
+
+def _terminate_proc_box(proc_box: list[subprocess.Popen[bytes] | None]) -> None:
+    proc = proc_box[0]
+    proc_box[0] = None
+    _terminate_proc_safely(proc)
+
+
 class _RustWorkerClient:
     def __init__(self) -> None:
         self._lock = threading.Lock()
         self._bin_path = _find_binary()
-        self._proc: subprocess.Popen[bytes] | None = None
-        atexit.register(self.close)
+        self._proc_box: list[subprocess.Popen[bytes] | None] = [None]
+        self._finalizer = weakref.finalize(self, _terminate_proc_box, self._proc_box)
+
+    @property
+    def _proc(self) -> subprocess.Popen[bytes] | None:
+        return self._proc_box[0]
+
+    @_proc.setter
+    def _proc(self, value: subprocess.Popen[bytes] | None) -> None:
+        self._proc_box[0] = value
 
     @property
     def binary_path(self) -> Path | None:
@@ -66,32 +105,33 @@ class _RustWorkerClient:
     def _ensure_proc(self) -> subprocess.Popen[bytes] | None:
         if self._bin_path is None:
             return None
-        if self._proc is not None and self._proc.poll() is None:
-            return self._proc
+        if self._proc is not None:
+            if self._proc.poll() is None:
+                return self._proc
+            _terminate_proc_safely(self._proc)
+            self._proc = None
         self._proc = subprocess.Popen(  # noqa: S603  # nosec B603
             [str(self._bin_path), "--worker"],
             stdin=subprocess.PIPE,
             stdout=subprocess.PIPE,
-            stderr=subprocess.PIPE,
+            stderr=subprocess.DEVNULL,
             bufsize=0,
         )
         return self._proc
 
     def close(self) -> None:
         with self._lock:
-            if self._proc is not None:
-                try:
-                    if self._proc.stdin:
-                        self._proc.stdin.close()
-                    if self._proc.stdout:
-                        self._proc.stdout.close()
-                    if self._proc.stderr:
-                        self._proc.stderr.close()
-                    self._proc.wait(timeout=2)
-                except (OSError, subprocess.SubprocessError):
-                    self._proc.kill()
-                finally:
-                    self._proc = None
+            proc = self._proc
+            if proc is not None:
+                _terminate_proc_safely(proc)
+                self._proc = None
+
+    def kill(self) -> None:
+        with self._lock:
+            proc = self._proc
+            if proc is not None:
+                _terminate_proc_safely(proc, force_kill=True)
+                self._proc = None
 
     def request(self, op: int, payload: bytes) -> bytes:
         with self._lock:
@@ -108,6 +148,7 @@ class _RustWorkerClient:
                         raise RuntimeError(resp.decode("utf-8", errors="replace"))
                     return resp
                 except (BrokenPipeError, EOFError, OSError):
+                    _terminate_proc_safely(self._proc)
                     self._proc = None
                     if attempt == 1:
                         raise

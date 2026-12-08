@@ -1,5 +1,11 @@
 # Changelog
 
+## [2.0.2] - 2026-12-08
+
+### Added
+- Concise technical specification in `docs/spec.md` covering the 6-tier prosodic pause taxonomy, false-pause disambiguator, zero-GPU skeletonizer, and Pure Safe Rust C-ABI / worker architecture.
+- Pain-first `pyproject.toml` description and refreshed `README.md` with version badge, `## Technical Architecture & Specialist Reference`, `## When NOT to Use`, and `## Maintainer`.
+
 ## [2.0.0] - 2026-11-27
 
 ### Added

@@ -11,6 +11,16 @@ from . import __version__
 from .engine import compare_documents, compress_context, extract_topics, profile_cadence, sample_text
 
 MCP_PROTOCOL_VERSION = "2024-11-05"
+_SUPPORTED_PROTOCOL_VERSIONS: frozenset[str] = frozenset(
+    {
+        "2024-11-05",
+        "2025-03-26",
+        "2025-06-18",
+        "2025-11-25",
+        "2026-07-28",
+    }
+)
+_MAX_LINE_BYTES = 4_194_304
 
 TOOLS: list[dict[str, Any]] = [
     {
@@ -138,7 +148,7 @@ def handle_jsonrpc(req: dict[str, Any]) -> dict[str, Any] | None:
         return None
     if method == "initialize":
         req_ver = str(params.get("protocolVersion", ""))
-        ver = req_ver if req_ver in {"2024-11-05", "2025-03-26", "2025-06-18", "2025-11-25"} else MCP_PROTOCOL_VERSION
+        ver = req_ver if req_ver in _SUPPORTED_PROTOCOL_VERSIONS else MCP_PROTOCOL_VERSION
         return {
             "jsonrpc": "2.0",
             "id": req_id,
@@ -182,11 +192,39 @@ def handle_jsonrpc(req: dict[str, Any]) -> dict[str, Any] | None:
     }
 
 
+def _read_bounded_line(stream: TextIO, max_bytes: int = _MAX_LINE_BYTES) -> tuple[str, bool]:
+    """Read one line bounded by max_bytes without OOM on unbounded lines."""
+    chunk = stream.readline(max_bytes + 1)
+    if not chunk:
+        return "", False
+    if not chunk.endswith("\n") and len(chunk) > max_bytes:
+        while True:
+            rest = stream.readline(65536)
+            if not rest or rest.endswith("\n"):
+                break
+        return "", True
+    if len(chunk.rstrip("\r\n").encode("utf-8")) > max_bytes:
+        return "", True
+    return chunk, False
+
+
 def run_stdio_server(stdin: TextIO | None = None, stdout: TextIO | None = None) -> None:
     """Run line-delimited JSON-RPC 2.0 MCP server on stdin/stdout."""
     inp = stdin or sys.stdin
     out = stdout or sys.stdout
-    for line in inp:
+    while True:
+        line, too_long = _read_bounded_line(inp)
+        if too_long:
+            err = {
+                "jsonrpc": "2.0",
+                "id": None,
+                "error": {"code": -32600, "message": f"Request line exceeds {_MAX_LINE_BYTES} bytes"},
+            }
+            out.write(json.dumps(err) + "\n")
+            out.flush()
+            continue
+        if not line:
+            break
         raw = line.strip()
         if not raw:
             continue
