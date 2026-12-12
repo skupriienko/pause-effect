@@ -1,10 +1,10 @@
 [build-system]
-requires = ["setuptools>=61.0", "wheel"]
+requires = ["setuptools>=75.0.0", "wheel"]
 build-backend = "setuptools.build_meta"
 
 [project]
 name = "pause-effect"
-version = "2.0.2"
+version = "2.0.3"
 description = "Extract focal topics and compress long LLM prompts under 8,000-character hook limits without GPUs or model weights by scanning 2%–8% of tokens at verified prosodic pause boundaries."
 readme = "README.md"
 authors = [
@@ -46,8 +46,8 @@ dependencies = []
 [project.optional-dependencies]
 dev = [
   "pytest>=8.0.0",
-  "ruff>=0.4.0",
-  "mypy>=1.10.0",
+  "ruff>=0.11.0",
+  "mypy>=1.14.0",
   "build>=1.2.0"
 ]
 
