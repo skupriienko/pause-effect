@@ -41,7 +41,7 @@ A naive regex (`(?=[,\.!\?:;\"—]+)`) fails on real-world technical text. Both 
 1. **Unpunctuated ASR / Raw Stream Transcripts:** Speech-to-text streams lacking punctuation have few orthographic pauses; run punctuation restoration first.
 2. **Ultra-Short Single-Clause Queries (`< 25` tokens):** A 5-word chat prompt may contain 0–1 pauses, yielding insufficient sparse signal.
 3. **Dense Symbolic Math or Minified Code:** Minified JS/JSON or LaTeX equations use `,`, `;`, `:` for syntax rather than human prosody.
-4. **Adversarial Punctuation Stuffing:** Untrusted input deliberately padded with `,` or `.` after noise words can inflate anchor counts; pair with `platform` taint quarantine when ingesting untrusted web text.
+4. **Adversarial Punctuation Stuffing:** Untrusted input deliberately padded with `,` or `.` after noise words can inflate anchor counts; pair with upstream taint quarantine when ingesting untrusted web text.
 5. **Semantic Negation & Sarcasm:** `pause-effect` is lexical/structural; it identifies *what* is emphasized at clause boundaries, not *whether* a statement is negated or ironic.
 6. **Non-Spaced CJK Word Segmentation:** While `。！？，、` are recognized as pause boundaries, left-window multi-word splitting assumes whitespace-delimited tokens unless pre-segmented.
 7. **Not a Replacement for Full-Text Search:** When exact rare-word recall inside mid-clause positions is required, pair `pause-effect` with BM25/FTS5 indexing.
