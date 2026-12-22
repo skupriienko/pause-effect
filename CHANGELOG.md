@@ -1,5 +1,14 @@
 # Changelog
 
+## [2.0.5] - 2026-12-22
+
+- Resolve rust/Cargo.toml version lag (2.0.3 -> 2.0.5), synchronize pyproject.toml, __version__, and CHANGELOG.md (including 2.0.4), and verify sterile RC.
+
+## [2.0.4] - 2026-12-19
+
+### Changed
+- Fixed CI matrix expressions, `atheris` fuzz import handling, and Rust release build workflow, and standardized pre-commit v4 hygiene gates.
+
 ## [2.0.3] - 2026-12-12
 
 ### Changed
